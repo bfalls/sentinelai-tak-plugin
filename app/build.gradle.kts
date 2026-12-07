@@ -3,6 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Use the locally downloaded official SDK for the 5.9 developer host.
+val atak59SdkJar = providers.gradleProperty("atak59SdkJar")
+val atakApiVersion = if (atak59SdkJar.isPresent) "5.9.0" else "5.6.0"
+
 android {
     namespace = "com.sentinelai.tak.plugin"
     compileSdk = 34
@@ -11,7 +15,8 @@ android {
         applicationId = "com.sentinelai.tak.plugin"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
+        versionCode = 7
+        manifestPlaceholders["atakApiVersion"] = "com.atakmap.app@$atakApiVersion.CIV"
         versionName = "0.1.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -60,5 +65,5 @@ dependencies {
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
-    compileOnly(files("libs/main.jar"))
+    compileOnly(files(atak59SdkJar.orElse("libs/main.jar")))
 }

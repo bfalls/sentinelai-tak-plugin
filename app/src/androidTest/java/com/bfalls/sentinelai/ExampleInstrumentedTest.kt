@@ -19,6 +19,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.bfalls.sentinelai", appContext.packageName)
+        assertEquals("com.sentinelai.tak.plugin.debug", appContext.packageName)
     }
 }

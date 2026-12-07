@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:background="?attr/colorSurface"
     android:padding="16dp">
 
     <ScrollView
@@ -23,6 +24,27 @@
                 android:layout_height="wrap_content"
                 android:text="@string/mission_analysis_title"
                 android:textAppearance="@style/TextAppearance.AppCompat.Title" />
+
+            <Button
+                android:id="@+id/hostSettingsButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sentinel_settings_title"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/dataSyncButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/data_sync_select_mission"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/selectedMarkerSummary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:visibility="gone" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/questionInputLayout"
@@ -62,7 +84,8 @@
                 android:id="@+id/includeMissionNotesToggle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/mission_analysis_include_mission_notes" />
+                android:text="@string/mission_analysis_include_mission_notes"
+                android:visibility="gone" />
 
             <TextView
                 android:id="@+id/timeWindowLabel"

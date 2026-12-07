@@ -16,7 +16,7 @@ data class CivTakLocation(
     val verticalSource: String? = null,
 )
 
-interface OwnshipLocationProvider {
+fun interface OwnshipLocationProvider {
     fun getCurrentLocation(): CivTakLocation?
 }
 
@@ -32,7 +32,7 @@ class CivTakLocationProvider(
             val fix = provider.lastReportedLocation
                 ?: return null.also { Log.d(TAG, "Preferred CivTAK provider has not reported a location yet") }
 
-            if (!fix.isValid) {
+            if (!fix.isValid()) {
                 Log.w(TAG, "Ignoring invalid CivTAK location fix from ${provider.uniqueIdentifier}")
                 return null
             }
@@ -48,25 +48,12 @@ class CivTakLocationProvider(
                 altitudeMeters = altitudeMeters,
                 horizontalSource = derivation?.horizontalSource,
                 verticalSource = derivation?.verticalSource,
-            ).also {
-                Log.d(
-                    TAG,
-                    "CivTAK ownship fix lat=${it.latitude}, lon=${it.longitude}, alt=${it.altitudeMeters}, " +
-                        "hSrc=${it.horizontalSource}, vSrc=${it.verticalSource}"
-                )
-            }
-        } catch (ex: Throwable) {
+            )
+        } catch (ex: Exception) {
             Log.w(TAG, "Unable to read CivTAK location", ex)
             null
         }
     }
-
-    private val com.atakmap.android.location.framework.Location.isValid: Boolean
-        get() = try {
-            this.isValid()
-        } catch (ex: Throwable) {
-            false
-        }
 
     companion object {
         private const val TAG = "CivTakLocationProvider"

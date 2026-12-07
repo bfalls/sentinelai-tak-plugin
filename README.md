@@ -74,13 +74,27 @@ The plugin can run as a standard Android app for development and testing.
 - Ideal for UI, networking, and backend validation
 
 ### CivTAK Plugin Mode
-- Install alongside CivTAK on a real device
-- Plugin UI integrates into CivTAK menus
-- Context hooks (markers, map extent) enabled when running in-host
 
-#### Manual validation: CivTAK location in mission analysis
-- Open the Mission Analysis panel and submit a question.
-- Inspect logcat for `CivTakLocationProvider` to confirm the ownship fix is read and attached to the payload.
+Use the ATAK-CIV developer APK from the same SDK as the plug-in build. For the
+official 5.9 SDK, extract its `main.jar` outside the repository and build with:
+
+```powershell
+.\gradlew.bat :app:assembleDebug "-Patak59SdkJar=C:\path\to\ATAK-CIV-5.9.0.4-SDK\main.jar"
+```
+
+The build without the property uses the bundled 5.6 API JAR. Install the debug
+APK and enable SentinelAI in ATAK's plug-in manager. Tap a map marker, then open
+SentinelAI from ATAK's tools. The analysis form shows the selected marker, and
+can include it with the live map extent and ownship position in the request.
+
+Connect ATAK to TAK Server over TLS, then tap **Select Data Sync mission** in
+SentinelAI. Choose a mission and turn on **Include mission notes** to send
+its description and log entries with the analysis request.
+
+For a manual check, use a test mission and a local request receiver. Enable
+**Include map extent** and verify that the JSON contains the mission GUID, the
+expected notes, map bounds, and ATAK's ownship position if a fix is available.
+Turn off **Include mission notes** and verify that the next request omits notes.
 
 ---
 

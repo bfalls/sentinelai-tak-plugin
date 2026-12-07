@@ -4,8 +4,8 @@ import com.sentinelai.tak.plugin.context.MapViewContext
 import com.sentinelai.tak.plugin.context.MarkerContext
 import com.sentinelai.tak.plugin.context.TakContextProvider
 import com.sentinelai.tak.plugin.location.CivTakLocation
-import com.sentinelai.tak.plugin.location.CivTakLocationProvider
 import com.sentinelai.tak.plugin.location.OwnshipLocationProvider
+import com.sentinelai.tak.plugin.mission.DataSyncMission
 import com.sentinelai.tak.plugin.network.dto.JsonMap
 import com.sentinelai.tak.plugin.network.dto.LocationDto
 import com.sentinelai.tak.plugin.network.dto.MissionAnalysisRequestDto
@@ -22,7 +22,7 @@ import java.time.format.DateTimeFormatter
  */
 class MissionContextBuilder(
     private val takContextProvider: TakContextProvider,
-    private val locationProvider: OwnshipLocationProvider = CivTakLocationProvider(),
+    private val locationProvider: OwnshipLocationProvider,
     private val formatter: DateTimeFormatter = DateTimeFormatter.ISO_OFFSET_DATE_TIME,
     private val clock: Clock = Clock.systemUTC(),
 ) {
@@ -35,14 +35,16 @@ class MissionContextBuilder(
         timeWindow: MissionTimeWindow,
         selectedMarkers: List<MarkerContext> = emptyList(),
         source: String = "mission_analysis_panel",
+        mission: DataSyncMission? = null,
     ): MissionAnalysisRequestDto {
-        val missionId = takContextProvider.getMissionId()
+        val mapView = if (includeMapExtent) takContextProvider.getMapView() else null
         val missionMetadata = buildMissionMetadata(
             question = question,
             includeSelectedMarkers = includeSelectedMarkers,
             includeMapExtent = includeMapExtent,
             includeMissionNotes = includeMissionNotes,
-            mapViewContext = takContextProvider.getMapView(),
+            mapViewContext = mapView,
+            mission = mission,
         )
 
         val requestSignal = SignalDto(
@@ -73,12 +75,12 @@ class MissionContextBuilder(
             )
         }
 
-        val notes = if (includeMissionNotes) takContextProvider.getMissionNotes() else null
+        val notes = if (includeMissionNotes) mission?.notes else null
 
         val location = locationProvider.getCurrentLocation()?.let { ownshipLocation(it) }
             ?: when {
                 markers.isNotEmpty() -> markerLocation(markers.first())
-                includeMapExtent -> takContextProvider.getMapView()?.let { mapViewLocation(it) }
+                mapView != null -> mapViewLocation(mapView)
                 else -> null
             }
 
@@ -88,7 +90,7 @@ class MissionContextBuilder(
         )
 
         return MissionAnalysisRequestDto(
-            missionId = missionId,
+            missionId = mission?.guid?.toString(),
             missionMetadata = missionMetadata,
             signals = listOf(requestSignal) + markerSignals,
             notes = notes,
@@ -104,8 +106,10 @@ class MissionContextBuilder(
         includeMapExtent: Boolean,
         includeMissionNotes: Boolean,
         mapViewContext: MapViewContext?,
+        mission: DataSyncMission?,
     ): JsonMap {
-        val metadata = takContextProvider.getMissionMetadata().toMutableMap()
+        val metadata = mutableMapOf<String, Any?>()
+        mission?.let { metadata["mission_name"] = it.name }
         metadata["question"] = question
         metadata["include_selected_markers"] = includeSelectedMarkers
         metadata["include_map_extent"] = includeMapExtent

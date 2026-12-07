@@ -3,6 +3,7 @@ package com.sentinelai.tak.plugin.analysis
 import com.sentinelai.tak.plugin.context.MapViewContext
 import com.sentinelai.tak.plugin.context.MarkerContext
 import com.sentinelai.tak.plugin.context.TakContextProvider
+import com.sentinelai.tak.plugin.mission.DataSyncMission
 import com.sentinelai.tak.plugin.network.dto.MissionAnalysisRequestDto
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -12,6 +13,7 @@ import java.time.Clock
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 
 class MissionContextBuilderTest {
 
@@ -21,9 +23,6 @@ class MissionContextBuilderTest {
     @Test
     fun `builds request with markers map extent and mission metadata`() {
         val takProvider = FakeTakContextProvider(
-            missionId = "mission-42",
-            missionMetadata = mutableMapOf("priority" to "HIGH"),
-            missionNotes = "Friendly convoy headed north",
             mapViewContext = MapViewContext(
                 centerLatitude = 40.0,
                 centerLongitude = -105.0,
@@ -66,10 +65,14 @@ class MissionContextBuilderTest {
             timeWindow = timeWindow,
             selectedMarkers = emptyList(),
             source = "unit-test",
+            mission = DataSyncMission(
+                UUID.fromString("662da04c-8f2f-436f-8fef-42496655dbb8"), "Park Survey", "Mark the trail entrance",
+            ),
         )
 
-        assertEquals("mission-42", request.missionId)
-        assertEquals("Friendly convoy headed north", request.notes)
+        assertEquals("662da04c-8f2f-436f-8fef-42496655dbb8", request.missionId)
+        assertEquals("Park Survey", request.missionMetadata["mission_name"])
+        assertEquals("Mark the trail entrance", request.notes)
         assertEquals(2, request.signals.size) // request + one marker
         assertEquals("REQUEST_INFO", request.signals.first().type)
         assertEquals("unit-test", request.signals.first().metadata["source"])
@@ -99,9 +102,6 @@ class MissionContextBuilderTest {
     @Test
     fun `falls back to map extent when no markers included`() {
         val takProvider = FakeTakContextProvider(
-            missionId = null,
-            missionMetadata = mutableMapOf("priority" to "LOW"),
-            missionNotes = null,
             mapViewContext = MapViewContext(
                 centerLatitude = 12.34,
                 centerLongitude = 56.78,
@@ -145,9 +145,6 @@ class MissionContextBuilderTest {
     @Test
     fun `uses CivTAK ownship location when available`() {
         val takProvider = FakeTakContextProvider(
-            missionId = "mission-99",
-            missionMetadata = mutableMapOf("priority" to "MEDIUM"),
-            missionNotes = null,
             mapViewContext = null,
             selectedMarkers = emptyList(),
         )
@@ -182,6 +179,30 @@ class MissionContextBuilderTest {
         assertEquals("Ownship", request.location?.description)
     }
 
+    @Test
+    fun `does not read an unselected map or include its markers in the request`() {
+        val takProvider = FakeTakContextProvider(
+            mapViewContext = MapViewContext(1.0, 2.0),
+            selectedMarkers = listOf(MarkerContext("point", "Marker", null, 3.0, 4.0)),
+        )
+        val request = MissionContextBuilder(takProvider, FakeOwnshipLocationProvider()).buildMissionAnalysisRequest(
+            question = "Show the current test",
+            includeSelectedMarkers = false,
+            includeMapExtent = false,
+            includeMissionNotes = false,
+            timeWindow = MissionTimeWindow(
+                OffsetDateTime.parse("2024-03-01T10:00:00Z"),
+                OffsetDateTime.parse("2024-03-01T12:00:00Z"),
+            ),
+        )
+
+        assertEquals(listOf("REQUEST_INFO"), request.signals.map { it.type })
+        assertNull(request.missionMetadata["map_extent"])
+        assertNull(request.location)
+        assertNull(request.notes)
+        assertEquals(0, takProvider.mapReads)
+    }
+
     private data class OwnshipLocation(
         val latitude: Double,
         val longitude: Double,
@@ -206,16 +227,16 @@ class MissionContextBuilderTest {
     }
 
     private class FakeTakContextProvider(
-        private val missionId: String?,
-        private val missionMetadata: MutableMap<String, Any?>,
-        private val missionNotes: String?,
         private val mapViewContext: MapViewContext?,
         private val selectedMarkers: List<MarkerContext>,
     ) : TakContextProvider {
-        override fun getMapView(): MapViewContext? = mapViewContext
+        var mapReads = 0
+            private set
+
+        override fun getMapView(): MapViewContext? {
+            mapReads++
+            return mapViewContext
+        }
         override fun getSelectedMarkers(): List<MarkerContext> = selectedMarkers
-        override fun getMissionNotes(): String? = missionNotes
-        override fun getMissionId(): String? = missionId
-        override fun getMissionMetadata(): MutableMap<String, Any?> = missionMetadata
     }
 }

@@ -39,9 +39,15 @@
     <string name="mission_analysis_error_backend">SentinelAI backend returned an error. Please try again in a moment.</string>
     <string name="mission_analysis_error_timeout">The request took too long. Try a shorter time window or test the connection.</string>
     <string name="mission_analysis_error_missing_question">Please enter a question for SentinelAI.</string>
-    <string name="mission_analysis_placeholder_notes">Mission notes placeholder</string>
-    <string name="mission_analysis_placeholder_location">Current map center placeholder</string>
+    <string name="data_sync_select_mission">Select Data Sync mission</string>
+    <string name="data_sync_selected_mission">Data Sync mission: %1$s</string>
+    <string name="data_sync_select_server">Select TAK server</string>
+    <string name="data_sync_clear">Clear mission</string>
+    <string name="data_sync_no_server">Connect ATAK to a TAK server over TLS to select a mission.</string>
+    <string name="data_sync_no_missions">No Data Sync missions are available on this TAK server.</string>
+    <string name="data_sync_read_error">Could not read Data Sync. Check the TAK server connection and mission access.</string>
     <string name="mission_analysis_intent_label">Intent: %1$s</string>
     <string name="mission_analysis_risks_label">Risks</string>
     <string name="mission_analysis_recommendations_label">Recommendations</string>
+    <string name="mission_analysis_selected_marker">Selected marker: %1$s</string>
 </resources>

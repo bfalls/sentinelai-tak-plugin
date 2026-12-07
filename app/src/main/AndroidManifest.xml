@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -10,27 +11,18 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SentinelAI">
 
-        <service
-            android:name=".SentinelAiPluginService"
-            android:exported="true">
+        <meta-data
+            android:name="plugin-api"
+            android:value="${atakApiVersion}" />
 
-            <intent-filter>
-                <action android:name="com.atakmap.android.PLUGIN" />
-                <action android:name="com.atakmap.android.plugin.SERVICE" />
+        <activity
+            android:name="com.atakmap.app.component"
+            android:exported="true"
+            tools:ignore="MissingClass">
+            <intent-filter android:label="@string/app_name">
+                <action android:name="com.atakmap.app.component" />
             </intent-filter>
-
-            <meta-data
-                android:name="pluginName"
-                android:value="SentinelAI" />
-
-            <meta-data
-                android:name="pluginDescription"
-                android:value="Mission analysis powered by live signals and contextual intelligence." />
-
-            <meta-data
-                android:name="pluginVersion"
-                android:value="0.1.1" />
-        </service>
+        </activity>
 
         <activity
             android:name="com.sentinelai.tak.plugin.SentinelSettingsActivity"
