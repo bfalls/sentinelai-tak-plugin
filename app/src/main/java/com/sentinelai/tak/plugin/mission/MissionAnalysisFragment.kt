@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -39,7 +40,7 @@ class MissionAnalysisFragment : Fragment() {
     private var endTime: ZonedDateTime = ZonedDateTime.now(ZoneOffset.UTC)
 
     private val historyAdapter = MissionHistoryAdapter()
-    private var historyItems: MutableList<MissionHistoryItem> = mutableListOf()
+    private var historyItems: List<MissionHistoryItem> = emptyList()
 
     private val configRepository by lazy { SentinelConfigRepository(requireContext()) }
     private val apiClient by lazy { SentinelApiClient(configRepository) }
@@ -127,8 +128,12 @@ class MissionAnalysisFragment : Fragment() {
             response = null,
             error = null,
         )
-        historyItems = (historyItems + pendingItem).toMutableList()
-        historyAdapter.submitList(historyItems.toList())
+        binding.questionInput.context.getSystemService(InputMethodManager::class.java)
+            ?.hideSoftInputFromWindow(binding.questionInput.windowToken, 0)
+        binding.historyLabel.isVisible = true
+        binding.historyList.isVisible = true
+        historyItems = listOf(pendingItem) + historyItems
+        historyAdapter.submitList(historyItems) { _binding?.historyList?.scrollToPosition(0) }
 
         setLoading(true)
         viewLifecycleOwner.lifecycleScope.launch {
@@ -159,8 +164,8 @@ class MissionAnalysisFragment : Fragment() {
                 item
             }
         }
-        historyItems = updatedList.toMutableList()
-        historyAdapter.submitList(updatedList)
+        historyItems = updatedList
+        historyAdapter.submitList(updatedList) { _binding?.historyList?.scrollToPosition(0) }
     }
 
     private fun buildMissionAnalysisRequest(question: String): MissionAnalysisRequestDto {
